@@ -1,0 +1,7 @@
+target,predictors,assay_unit,eligible,numeric_predictions,contributing_donors,observation_mae,equal_donor_mae
+atp,flows,umol/g protein,61,50,10,1.716581,1.657916
+atp,flows_oxygen,umol/g protein,61,46,10,1.829159,1.712496
+atp,flows_oxygen_history,umol/g protein,61,53,10,1.071245,1.054119
+fv,flows,percentage points,126,110,10,28.002273,28.221639
+fv,flows_oxygen,percentage points,126,107,10,27.019626,26.480465
+fv,flows_oxygen_history,percentage points,126,118,10,11.276780,10.705751
