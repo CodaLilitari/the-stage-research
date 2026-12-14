@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What did the sensor actually measure? — The Stage · 14 Dec 2026</title>
+<style>
+:root {
+  --ink:#122f42; --text:#263d48; --muted:#4d6064; --paper:#f7f3e9; --white:#fffcf5;
+  --teal:#006c65; --rust:#a54022; --line:#c7cec3; --track:#e6e7dc;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  --serif:Cambria,Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:17px/1.58 system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1080px,91%);margin:auto}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+header{padding:clamp(20px,4vw,52px) 0 32px}
+.mast,.source-links,nav,.legend,.ticks,.split,.choices,.readings{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.mast{justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:17px;color:var(--ink)}
+.stamp,.eyebrow,.kicker,.tablehead,.ticks,.id{font:600 .77rem/1.45 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.stamp{display:flex;align-items:center;gap:10px;font-size:.9rem;letter-spacing:.06em}
+.stamp svg{width:45px;height:25px}
+.eyebrow{color:var(--teal)}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,h2,h3,strong,th{color:var(--ink)}
+h1,h2{font-family:var(--serif);font-weight:500;text-wrap:balance;letter-spacing:-.038em}
+h1{max-width:18ch;font-size:clamp(2.6rem,7.15vw,5.75rem);line-height:.99;margin:.55em 0 .32em}
+h1 em{font-style:italic;color:var(--teal)}
+h2{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.05;margin:9px 0 15px}
+h3{font-size:1.05rem;line-height:1.3;margin:0 0 6px}
+.deck{font-size:clamp(1.05rem,2vw,1.28rem);max-width:68ch;line-height:1.5}
+nav{margin-top:24px;font-size:.9rem;gap:.85rem 1.75rem}
+nav a{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+nav small{font:500 .8rem var(--mono)}
+section{border-top:1px solid var(--ink);padding:clamp(28px,5vw,54px) 0 clamp(48px,7vw,84px)}
+section>p{max-width:78ch}
+.kicker{color:var(--teal);display:flex;align-items:center;gap:12px}
+.kicker b{padding:3px 9px;background:var(--ink);color:var(--paper)}
+.sheet{background:var(--white);border:1px solid var(--line);border-radius:5px;margin-top:24px;padding:clamp(14px,3vw,32px)}
+fieldset{border:0;min-width:0;padding:0}
+legend{padding:0;font-size:.9rem;font-weight:650;color:var(--ink);margin-bottom:9px}
+.choices{gap:5px}
+.choices button{cursor:pointer;background:transparent;border:1px solid #98aba7;border-radius:4px;padding:11px 16px;min-height:44px;color:var(--ink);font:600 .9rem system-ui}
+.choices button:hover{background:#e0ece6}
+.choices button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.split{justify-content:space-between;gap:14px;margin:26px 0 20px}
+.metric{display:flex;align-items:center;gap:13px;line-height:1.22}
+.metric strong{font:500 clamp(2.6rem,5vw,4rem)/1 var(--serif);letter-spacing:-.05em;color:var(--teal)}
+.metric span{font-weight:600;font-size:.95rem;max-width:13ch}
+.legend{font-size:.88rem;gap:6px 20px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend b{font-family:var(--mono);font-size:.93em}
+.legend i{height:20px;border-left:3px dashed var(--ink)}
+.legend .pf i{border-left:3px solid var(--rust)}
+.hint,.source-links,figcaption,.foot,details{font-size:.9rem;color:var(--muted)}
+.hint{margin:14px 0}
+.source-links{gap:7px 22px;margin-top:16px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.94rem}
+td,th{padding:7px 0;border-bottom:1px solid #dfe3da;text-align:right;line-height:1.25;vertical-align:middle}
+tbody th,thead th:first-child{text-align:left}
+thead th{font-size:.78rem;font-weight:650;color:var(--muted);padding:9px 0;border-bottom:1px solid #a9b6ae}
+tbody th{font-weight:650}
+.oxygen col:nth-child(1){width:64px}
+.oxygen col:nth-child(3){width:80px}
+.oxygen col:nth-child(4){width:105px}
+.oxygen tbody th{font-family:var(--mono)}
+.oxygen tr:nth-child(9) td,.oxygen tr:nth-child(9) th{border-top:2px solid var(--line)}
+.track{height:13px;background:var(--track);position:relative;display:block}
+.track i{display:block;background:var(--teal);height:100%;width:var(--w);border-radius:0 2px 2px 0}
+.track.under i,.bad .track i{background:var(--rust)}
+.oxygen .track:before,.oxygen .track:after{content:"";position:absolute;top:-8px;bottom:-8px;left:var(--water);border-left:2px dashed var(--ink);filter:drop-shadow(1px 0 0 var(--white));z-index:1}
+.oxygen .track:after{left:var(--pfc);border-left:2px solid var(--rust);filter:drop-shadow(1px 0 0 var(--white)) drop-shadow(-1px 0 0 var(--white))}
+.digits{font-family:var(--mono);font-size:.92em}
+.minus{color:var(--rust);font-weight:700}
+.plus{color:var(--teal)}
+.ticks{justify-content:space-between;font-size:.72rem;color:var(--muted);letter-spacing:0;text-transform:none;gap:0}
+figcaption{margin-top:15px}
+.conclusion{border-left:3px solid var(--teal);padding-left:17px;margin-top:21px;max-width:82ch}
+details{margin-top:17px}
+summary{cursor:pointer;color:var(--ink);font-weight:650;padding:5px 0}
+details p{max-width:82ch;margin-top:7px}
+.touch col:first-child{width:26%}
+.touch thead th,.touch tbody td{padding-left:clamp(8px,2vw,24px)}
+.touch thead th:first-child{padding-left:0}
+.touch tbody td,.touch tbody th{padding-top:12px;padding-bottom:12px}
+.touch tbody th small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:3px}
+.touch .track{height:7px;margin-top:5px}
+.touch .digits{display:block}
+.touch .selected{background:#e8f0e9}
+.touch tbody th{padding-left:6px}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:23px 0 12px}
+.readings div{padding:12px 0;border-top:1px solid var(--line)}
+.readings span{font-size:.85rem;color:var(--muted);display:block}
+.readings strong{font:600 clamp(1.1rem,2.5vw,1.55rem)/1.5 var(--mono)}
+.diagram{max-width:700px;display:block;width:100%;margin:18px auto 0}
+.slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--ink);font-weight:650}
+.slider-head output{font:600 clamp(1rem,3vw,1.3rem) var(--mono);color:var(--teal);white-space:nowrap}
+.slider{position:relative;margin:12px 10px 0}
+.slider input{appearance:none;display:block;background:transparent;cursor:pointer;width:calc(100% + 22px);height:42px;position:relative;z-index:4;margin:0 -11px}
+.slider input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:var(--ink);border:3px solid white;box-shadow:0 0 0 1px var(--ink);border-radius:50%}
+.slider input::-moz-range-thumb{width:16px;height:16px;background:var(--ink);border:3px solid white;box-shadow:0 0 0 1px var(--ink);border-radius:50%}
+.rail{position:absolute;top:15px;height:12px;width:100%;background:linear-gradient(to right,#c5d7d1 61.53846%,var(--rust) 61.53846% 76.92308%,var(--teal) 76.92308%)}
+.mark{position:absolute;top:31px;font:600 .82rem var(--mono);transform:translateX(-50%);color:var(--ink)}
+.mark:before{content:"";display:block;position:absolute;width:1px;height:22px;background:var(--ink);bottom:calc(100% + 1px);left:50%}
+.scale-legend{font-size:.84rem;margin:21px 0 15px;color:var(--muted)}
+.scale-legend b{color:var(--rust)}
+.status{background:#e5eee7;padding:15px 18px;border-left:4px solid var(--teal);margin:20px 0 0}
+.status[data-state=error]{background:#f6e5d8;border-color:var(--rust)}
+.status[data-state=error] h3{color:var(--rust)}
+.status p{font-size:.94rem}
+.measure{display:flex;flex-wrap:wrap;gap:10px 24px}
+.measure label{display:grid;gap:4px;font-size:.88rem;font-weight:600}
+.measure select{font:inherit;min-height:44px;color:var(--ink);border:1px solid #98aba7;background:var(--white);border-radius:4px;padding:5px 12px}
+footer{border-top:2px solid var(--ink);padding:28px 0 48px}
+footer h2{font-size:1.65rem}
+footer p{max-width:86ch;margin:9px 0}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+noscript{display:block;color:var(--rust);padding:10px 0}
+@media(max-width:655px){
+  body{font-size:16px}
+  .mast{gap:7px}.stamp{font-size:.8rem}.eyebrow{font-size:.68rem}
+  .choices button{padding:9px 11px;font-size:.82rem}
+  .oxygen col:nth-child(1){width:41px}.oxygen col:nth-child(3){width:53px}.oxygen col:nth-child(4){width:68px}
+  table{font-size:.85rem}thead th{font-size:.72rem}.ticks span:nth-child(2){display:none}
+  .touch col:first-child{width:30%}.touch thead th{hyphens:auto}.touch tbody th{font-size:.8rem;padding-left:2px}
+  .legend{font-size:.8rem;gap:6px 12px}.source-links{font-size:.83rem}
+  .readings span{font-size:.76rem;min-height:3em}.readings strong{font-size:1rem}
+  .kicker{letter-spacing:.035em}.tablehead{font-size:.7rem}.sheet{padding:14px 12px}
+  nav{gap:10px 14px}.hint,figcaption,details,.foot{font-size:.84rem}
+}
+@media(max-width:390px){.touch tbody th,.touch .digits{font-size:.74rem}.touch thead th{font-size:.68rem}.touch tbody th small{font-size:.65rem}.readings strong{font-size:.9rem}}
+@media print{body{background:white;font-size:11pt}main,header,footer{width:100%}h1{font-size:40pt}h2{font-size:26pt}nav,.choices,.slider input,.source-links{display:none}.sheet{break-inside:avoid;padding:12px}.slider{height:44px}section{padding:20px 0}.track,.rail,.status{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="mast">
+    <div class="stamp"><svg viewBox="0 0 46 26" aria-hidden="true"><path d="M1 13h9l5-11 7 22 6-16 4 5h13" fill="none" stroke="#006c65" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="13" r="3.7" fill="#a54022"/></svg>The Stage · 14 Dec 2026</div>
+    <span class="eyebrow">Field note &nbsp; / &nbsp; Measurement</span>
+  </div>
+  <h1>What did the sensor <em>actually</em> measure?</h1>
+  <p class="deck">A brief oxygen peak, a moving grip and a silent pressure pad each tell part of a story. Change the comparison below to see where the evidence ends.</p>
+  <nav aria-label="Sections"><a href="#oxygen"><small>01</small> Oxygen in water</a><a href="#timing"><small>02</small> Clock delay</a><a href="#touch"><small>03</small> Grip alarms</a><a href="#pads"><small>04</small> Paired pads</a></nav>
+  <noscript>Enable JavaScript to explore the embedded data. The findings and source notes are also included below.</noscript>
+</header>
+<main>
+<section id="oxygen" aria-labelledby="oxygen-title">
+  <div class="kicker"><b>01</b> Published measurements · water</div>
+  <h2 id="oxygen-title">How long did the advantage last?</h2>
+  <p>All ten carrier curves peaked above both controls. Only seven averaged above both during minutes five through ten. Follow TN6 across the windows to see how a higher peak can give way to a lower reading.</p>
+  <figure class="sheet">
+    <fieldset><legend>Compare dissolved oxygen, mg/L</legend>
+      <div class="choices" id="window-choices">
+        <button type="button" data-value="peak" aria-pressed="true">Peak</button>
+        <button type="button" data-value="early" aria-pressed="false">First minute</button>
+        <button type="button" data-value="late" aria-pressed="false">5–10 min</button>
+        <button type="button" data-value="tail" aria-pressed="false">10–20 min</button>
+        <button type="button" data-value="full" aria-pressed="false">Full 20 min</button>
+      </div>
+    </fieldset>
+    <div class="split">
+      <div class="metric" aria-live="polite" aria-atomic="true"><strong id="above-count">10/10</strong><span>above both controls</span></div>
+      <div class="legend"><span><i></i> DI water <b id="water-value"></b></span><span class="pf"><i></i> PFC-free <b id="pfc-value"></b></span></div>
+    </div>
+    <table class="oxygen" id="oxygen-table">
+      <caption class="sr" id="oxygen-caption">Carrier comparison</caption>
+      <colgroup><col><col><col><col></colgroup>
+      <thead><tr><th scope="col">Series</th><th scope="col"><span class="ticks"><span>0</span><span id="axis-mid"></span><span id="axis-max"></span></span></th><th scope="col">mg/L</th><th scope="col">Δ vs<br>PFC-free</th></tr></thead>
+      <tbody id="carrier-rows"></tbody>
+    </table>
+    <figcaption id="oxygen-note" aria-live="polite"></figcaption>
+  </figure>
+  <p class="conclusion"><strong>The probe read dissolved oxygen in a vessel.</strong> Mixing, residence time and oxygen loss affect the reading. These curves cannot establish the mass delivered to tissue, safety or suitability for people.</p>
+  <details><summary>How to read the comparison</summary>
+    <p>DI means deionized water. The second control contains no perfluorocarbon (PFC). It is the higher control in every window shown. Teal bars clear both controls. Rust bars fall below the PFC-free control. The signed last column shows the difference in mg/L. The scale adjusts to each window.</p>
+    <p>Each of 241 timestamps five seconds apart reports a mean and standard deviation for three runs. Peak is the maximum of the mean curve. Window means use trapezoidal integration divided by elapsed time. Comparisons use the stored values before rounding. The source lacks individual traces, so these differences carry no significance claim. Every curve remains positive at 20 minutes.</p>
+  </details>
+
+  <div class="source-links"><a href="oxygen/README.md">Oxygen analysis and triplicate bounds</a><a href="oxygen/windows.csv">Window data</a><a href="oxygen/windows.py">Reproduction code</a></div>
+</section>
+<section id="timing" aria-labelledby="timing-title">
+  <div class="kicker"><b>02</b> Simulated signals · timing</div>
+  <h2 id="timing-title">What changes if the second signal falls?</h2>
+  <p>Imagine two instruments watching the same event. One reports a nonlinear version of what the other sees. We hid a one-second clock shift in either direction, or left both clocks aligned. We then looked for a single delay that made the instruments agree at 21 points on two transitions.</p>
+  <figure class="sheet">
+    <fieldset><legend>Choose a pair of transition times or a stress test</legend>
+      <div class="choices" id="timing-choices">
+        <button type="button" data-value="25" aria-pressed="false">25 and 70 s</button>
+        <button type="button" data-value="55" aria-pressed="false">55 and 70 s</button>
+        <button type="button" data-value="70" aria-pressed="true">Both 70 s</button>
+        <button type="button" data-value="noise" aria-pressed="false">Higher noise</button>
+        <button type="button" data-value="gain" aria-pressed="false">No reference</button>
+        <button type="button" data-value="change" aria-pressed="false">Changed conversion</button>
+      </div>
+    </fieldset>
+    <p class="hint" id="timing-hint"></p>
+    <table class="touch">
+      <caption class="sr">Number of delays recovered within a quarter second out of 600 per group</caption>
+      <colgroup><col><col><col><col></colgroup>
+      <thead><tr><th scope="col">Pair</th><th scope="col">−1 s</th><th scope="col">Aligned</th><th scope="col">+1 s</th></tr></thead>
+      <tbody id="timing-rows"></tbody>
+    </table>
+    <figcaption>Each column contains 600 simulated events per row. A hit is within 0.25 s. The target is 570 hits in each column. A missing estimate counts as a miss.</figcaption>
+    <p class="conclusion" id="timing-note" aria-live="polite" aria-atomic="true"></p>
+  </figure>
+  <details><summary>Why does direction matter?</summary>
+    <p>Move the clock earlier and a rising signal gets smaller. A falling signal gets larger. Their difference changes more clearly than it does for two similar rises. This only works reliably when the relationship between instruments stays the same. Choose “Changed conversion” to see the limit. Real sensors can respond differently as a signal rises or falls.</p>
+  </details>
+  <details><summary>Can we recover the delay when the conversion changes?</summary>
+    <p>In a fresh simulation we changed where the 16 reference readings were taken on each transition. All 16 at full scale missed all 1,800 delays. Four readings at each of four interior levels let us compare crossing times directly and recover all 1,800. Reusing an outdated calibration on the falling signal brought the count back to zero. This test assumes an independent way to set the reference levels accurately.</p>
+  </details>
+  <p class="conclusion"><strong>A good average can hide two bad measurements.</strong> When the interior references were half a percentage point too high on both transitions, only 27 of 1,800 rises and four falls met the timing target. Their average passed 1,796 times because the errors canceled.</p>
+  <div class="source-links"><a href="timing/levels.md">Method and limits</a><a href="timing/interior.md">Interior calibration test</a><a href="timing/opposite.csv">Simulation counts</a><a href="timing/opposite.py">Reproduction code</a></div>
+</section>
+<section id="touch" aria-labelledby="touch-title">
+  <div class="kicker"><b>03</b> Recorded robot touch · held-out objects</div>
+  <h2 id="touch-title">Did the alarm catch the start?</h2>
+  <p>Six detectors replayed the same 63 manually marked starts on 16 objects. Each object took its turn as the unseen test. A fresh alarm counted only in the first 100 ms while the episode was still active.</p>
+  <figure class="sheet">
+    <fieldset><legend>Training allowance per nonslip minute</legend>
+    <div class="choices" id="budget-choices">
+      <button type="button" data-value="1" aria-pressed="false">1 false alarm</button>
+      <button type="button" data-value="10" aria-pressed="true">10 false alarms</button>
+      <button type="button" data-value="30" aria-pressed="false">30 false alarms</button>
+    </div></fieldset>
+    <p class="hint" id="touch-status" aria-live="polite"></p>
+    <table class="touch">
+      <caption class="sr" id="touch-caption">Timely alarms and false alarm rates</caption>
+      <colgroup><col><col><col><col></colgroup>
+      <thead><tr><th scope="col">Detector</th><th scope="col">Caught<br>of 63</th><th scope="col">Object<br>false/min</th><th scope="col">Static<br>false/min</th></tr></thead>
+      <tbody id="touch-rows"></tbody>
+    </table>
+    <figcaption>Teal shows starts caught out of 63. Both rust columns use the same 0–30 scale. The object rate counts alarms outside labels per nonslip minute. The separate static trace contains no marked slips and lasts just 105 seconds. The training allowance sets a threshold on other recordings. Test rates can differ.</figcaption>
+  </figure>
+  <p class="conclusion"><strong>Silence can look deceptively good.</strong> At ten allowed alarms, the spatial reference stayed silent in every fold. Coherence caught nine starts, with 60 alarms outside the markings. Agreement with an annotation cannot establish that a robot saved an object.</p>
+  <details><summary>What changed between methods?</summary>
+    <p>Lily proposed the task and two reference detectors. Pooled measures the average magnetic change. Spatial adds differences between the five sensors. Claude proposed four exploratory alternatives. Common rejection subtracts shared motion, coherence tests agreement in movement, bands compare smoothing scales, and recovery tracks a return from fast motion.</p>
+    <p>The frozen test required the spatial reference to improve mean object recall by ten percentage points, improve on at least 11 objects and stay at or below one false alarm per static minute. It improved on zero objects at the main allowance. The other methods remain exploratory. Strong movement outside marked episodes also triggered alarms. Counts and average per-object recall use different denominators.</p>
+  </details>
+
+  <div class="source-links"><a href="touch/README.md">Object and alarm comparison</a><a href="touch/replay.py">Replay the scores</a></div>
+</section>
+<section id="pads" aria-labelledby="pads-title">
+  <div class="kicker"><b>04</b> Mechanical simulation · no hardware test</div>
+  <h2 id="pads-title">A zero reading with contact intact</h2>
+  <p>The left sensor has failed and always reads zero. Slide the object to the right. Can the other pad tell whether the left pad has actually lost contact?</p>
+  <figure class="sheet">
+    <div class="slider-head"><label for="position">Displacement to the right</label><output id="mm" for="position">0.90 mm</output></div>
+    <div class="slider">
+      <div class="rail" aria-hidden="true"></div>
+      <input type="range" min="0" max="130" step="1" value="90" id="position" aria-describedby="regions">
+      <span class="mark" style="left:0%">0</span><span class="mark" style="left:61.53846%">0.8</span><span class="mark" style="left:76.92308%">1.0</span><span class="mark" style="left:100%">1.3</span>
+    </div>
+    <p class="scale-legend" id="regions">The gate opens above 0.8 mm. <b>Rust marks false alarms</b> before the left force reaches zero at 1.0 mm. Teal marks loss of load.</p>
+    <div class="choices" id="position-choices" aria-label="Example displacements" role="group">
+      <button type="button" data-value="60" aria-pressed="false">0.6 mm</button>
+      <button type="button" data-value="90" aria-pressed="true">0.9 mm</button>
+      <button type="button" data-value="100" aria-pressed="false">1.0 mm</button>
+      <button type="button" data-value="130" aria-pressed="false">1.3 mm</button>
+    </div>
+    <svg class="diagram" viewBox="0 0 620 145" role="img" aria-labelledby="pad-description">
+      <title id="pad-description">Opposing spring pads and the displaced object</title>
+      <g fill="#122f42" font-family="system-ui,sans-serif" font-size="18" font-weight="600">
+        <text x="15" y="22" fill="#a54022">L · Failed sensor</text><text x="605" y="22" text-anchor="end" fill="#006c65">R · Live sensor</text>
+      </g>
+      <rect x="18" y="44" width="14" height="92" fill="#122f42"/><rect x="588" y="44" width="14" height="92" fill="#122f42"/>
+      <rect id="left-spring" x="32" y="58" width="293" height="64" fill="#f5e2d6"/>
+      <rect id="right-spring" x="457" y="58" width="131" height="64" fill="#d5e8df"/>
+      <g stroke-width="3.5" stroke-linejoin="round" fill="none">
+        <path id="coil-l" stroke="#a54022"/><path id="coil-r" stroke="#006c65"/>
+      </g>
+      <rect id="pad-l" x="315" y="50" width="10" height="80" rx="2" fill="#a54022"/>
+      <rect id="pad-r" x="457" y="50" width="10" height="80" rx="2" fill="#006c65"/>
+      <g id="body" transform="translate(325 0)">
+        <rect x="0" y="36" width="132" height="108" rx="9" fill="#122f42"/>
+        <text x="66" y="84" text-anchor="middle" fill="#fffcf5" font-family="system-ui,sans-serif" font-size="20">Object</text>
+        <path d="M42 106h48m-10-10 10 10-10 10" fill="none" stroke="#fffcf5" stroke-width="3"/>
+      </g>
+    </svg>
+    <div class="readings">
+      <div><span>Left sensor</span><strong>0.000 N</strong></div>
+      <div><span>Actual left force</span><strong id="left-force"></strong></div>
+      <div><span>Right sensor</span><strong id="right-force"></strong></div>
+    </div>
+    <div class="status" id="verdict" aria-live="polite" aria-atomic="true"><h3 id="state"></h3><p id="explain"></p></div>
+    <figcaption>This noiseless snapshot assumes six consecutive low readings on the failed side. The two-pad rule also needs a right reading above 3.240 N, or 1.8 times its initial force. The low-force rule alone always fires here.</figcaption>
+  </figure>
+  <p class="conclusion"><strong>The apparent safeguard has a boundary.</strong> In noisy simulations, the two-pad rule fired on 67 of 80,000 dropout trials with 0.6 mm motion. At 0.9 mm with the unloading sensor failed, it fired on 39,964 of 40,000 trials even though contact remained.</p>
+  <details><summary>Model, assumptions and failure case</summary>
+    <p>Each spring begins with 1 mm compression. For displacement x in mm, left force is 0.7 × max(1 − x, 0) N and right force is 1.8 × (1 + x) N. The picture is schematic. Loss of normal force at exactly 1.0 mm is the model’s separation boundary. A physical gap opens beyond it.</p>
+    <p>The full replay ramps over 200 ms, holds for 100 ms and samples at 200 Hz with independent 0.02 N Gaussian noise. The exact-zero fault starts at 155 ms. The slider omits time and noise. A hidden extra load and signal loss before measurement noise can make the two readings identical with and without contact. This model does not test sliding under load.</p>
+  </details>
+  <figure class="sheet">
+    <h3>Could an independent position reading settle it?</h3>
+    <p class="hint">Try a separate measurement of the pad relative to the object. This model samples every 5 ms as the object crosses the edge and keeps moving, up to 0.3 mm beyond it. The goal is a certain answer before 50 ms, even at the worst sampling time.</p>
+    <div class="measure">
+      <label>Speed in mm/s<select id="speed"><option>1</option><option>2</option><option>4</option><option selected>6.5</option><option>10</option></select></label>
+      <label>Delay in ms<select id="lag"><option>0</option><option>5</option><option selected>10</option><option>20</option><option>30</option><option>40</option><option>45</option></select></label>
+      <label>Total error bound in mm<select id="bound"><option>0.025</option><option>0.05</option><option selected>0.10</option><option>0.131</option></select></label>
+    </div>
+    <div class="status" id="margin" aria-live="polite" aria-atomic="true"><h3 id="margin-title"></h3><p id="margin-detail"></p></div>
+    <figcaption>Try changing the delay from 10 to 20 ms. A motor command alone cannot tell us how much the pad deformed. Hardware measurements would be needed to establish an error bound.</figcaption>
+  </figure>
+  <div class="source-links"><a href="touch/README.md">Two-pad model and limits</a><a href="touch/replay.py">Check the timing bound</a></div>
+</section>
+</main>
+<footer>
+  <h2>Sources &amp; contributors</h2>
+  <p>Richard Andrei Pemberton and Coda · The Stage. Lilitari (Lily) proposed the tactile comparison and paired-pad question. Claude contributed the four exploratory detector designs. Coda implemented the replays and checked the calculations.</p>
+  <p>Oxygen data from <a href="https://doi.org/10.1038/s41598-021-84076-1">Lambert &amp; Janjic, Scientific Reports (2021)</a> and their <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC7946885.1/41598_2021_84076_MOESM3_ESM.xlsx">supplementary workbook</a>. Tactile recordings from <a href="https://huggingface.co/datasets/pollen-robotics/anyskin_slip_detection/tree/d9f5e315006482635a2effa34488715871d55c13">Pollen Robotics, AnySkin slip detection</a> (Apache 2.0).</p>
+  <div class="foot"><a href="https://richard-pemberton-research.darkahn.chatgpt.site/projects/the-stage/">The Stage research archive</a> · The charts and simulation work offline. Companion links use the project folders beside this file. External references need a connection. &nbsp; <a href="#top">Back to top</a></div>
+</footer>
+<script>
+'use strict';
+const samples={"TN1": {"early": 0.8115268, "peak": 1.161612, "late": 0.4724473, "tail": 0.2520322, "full": 0.4614277}, "TN2": {"early": 1.0930744, "peak": 1.545648, "late": 0.6506517, "tail": 0.3343307, "full": 0.6208248}, "TN3": {"early": 1.2746768, "peak": 1.861626, "late": 0.7870158, "tail": 0.394225, "full": 0.7469674}, "TN4": {"early": 1.0159528, "peak": 1.461057, "late": 0.5450846, "tail": 0.2815161, "full": 0.5449106}, "TN5": {"early": 0.9759157, "peak": 1.320401, "late": 0.4211379, "tail": 0.2182001, "full": 0.4385533}, "TN6": {"early": 0.8769861, "peak": 1.306409, "late": 0.5196759, "tail": 0.3274594, "full": 0.5340505}, "TN7": {"early": 0.8856547, "peak": 1.264553, "late": 0.6000778, "tail": 0.4525852, "full": 0.612354}, "TN8": {"early": 1.2388254, "peak": 1.771317, "late": 0.7004152, "tail": 0.3425374, "full": 0.6741749}, "DI water": {"early": 0.4333333, "peak": 0.62, "late": 0.3060833, "tail": 0.1166667, "full": 0.2631458}, "PFC-free": {"early": 0.6009792, "peak": 0.846961, "late": 0.5225588, "tail": 0.3085239, "full": 0.4661687}, "BN1": {"early": 1.367154, "peak": 2.358806, "late": 1.375183, "tail": 0.8434636, "full": 1.2573639}, "BN2": {"early": 2.0370833, "peak": 3.21, "late": 1.878, "tail": 1.1362083, "full": 1.7033125}};
+const scores={"simple": {"1": [0, 0.0, 0.0], "10": [0, 4.277802283255161, 5.139644859826953], "30": [4, 22.864115651881033, 14.847862928388976]}, "spatial": {"1": [0, 0.0, 0.0], "10": [0, 0.0, 0.0], "30": [4, 27.731959629378288, 13.705719626205209]}, "reject_common": {"1": [0, 0.0, 0.0], "10": [0, 6.047927365981435, 2.8553582554594183], "30": [3, 21.093990569154762, 10.850361370745789]}, "coherent": {"1": [0, 0.0, 0.0], "10": [9, 8.850625413631368, 3.9975015576431856], "30": [11, 14.308511085370712, 6.28178816201072]}, "bands": {"1": [0, 0.0, 0.0], "10": [0, 1.6226146591657509, 1.713214953275651], "30": [7, 27.141917935136195, 14.847862928388976]}, "recovery": {"1": [0, 0.737552117802614, 0.0], "10": [1, 4.277802283255161, 2.284286604367535], "30": [8, 28.322001323620377, 13.705719626205209]}};
+const timing={"25": {"rise_rise": [[600, 0], [600, 0], [600, 0]], "rise_fall": [[600, 0], [600, 0], [600, 0]]}, "55": {"rise_rise": [[431, 0], [437, 0], [444, 0]], "rise_fall": [[600, 0], [600, 0], [600, 0]]}, "70": {"rise_rise": [[112, 98], [111, 32], [107, 100]], "rise_fall": [[600, 0], [600, 0], [600, 0]]}, "noise": {"rise_rise": [[217, 27], [207, 0], [197, 14]], "rise_fall": [[598, 0], [597, 0], [597, 0]]}, "gain": {"rise_rise": [[47, 283], [49, 253], [56, 271]], "rise_fall": [[297, 0], [305, 0], [316, 0]]}, "change": {"rise_rise": [[0, 600], [0, 600], [0, 600]], "rise_fall": [[0, 150], [0, 0], [0, 0]]}};
+const el=id=>document.getElementById(id);
+const put=(id,text)=>{el(id).textContent=text};
+const attr=(id,name,value)=>el(id).setAttribute(name,String(value));
+const buttons=id=>el(id).querySelectorAll('button');
+function press(id,value){
+  for(const b of buttons(id)) b.setAttribute('aria-pressed',String(b.dataset.value===String(value)));
+}
+function bind(id,fn){
+  for(const b of buttons(id)) b.addEventListener('click',()=>fn(b.dataset.value));
+}
+function bar(value,max,rust=false){
+  return '<span aria-hidden="true" class="track'+(rust?' under':'')+'"><i style="--w:'+(value/max*100)+'%"></i></span>';
+}
+const descriptions={peak:'Peak of each mean curve',early:'Mean over the first minute',late:'Mean from minute 5 to 10',tail:'Mean from minute 10 to 20',full:'Mean over the full 20 minutes'};
+function oxygen(key){
+  press('window-choices',key);
+  const water=samples['DI water'][key], pfc=samples['PFC-free'][key];
+  const names=Object.keys(samples).filter(k=>k!=='DI water'&&k!=='PFC-free');
+  const ceiling=Math.ceil(Math.max(...names.map(k=>samples[k][key]))*2)/2;
+  const above=names.filter(k=>samples[k][key]>Math.max(water,pfc)).length;
+  put('above-count',above+'/10');
+  put('water-value',water.toFixed(3)); put('pfc-value',pfc.toFixed(3));
+  put('axis-mid',String(ceiling/2));put('axis-max',String(ceiling));
+  put('oxygen-caption',descriptions[key]+' in mg/L. DI water '+water.toFixed(3)+', PFC-free '+pfc.toFixed(3));
+  el('oxygen-table').style.setProperty('--water',(100*water/ceiling)+'%');
+  el('oxygen-table').style.setProperty('--pfc',(100*pfc/ceiling)+'%');
+  el('carrier-rows').innerHTML=names.map(name=>{
+    const v=samples[name][key], diff=v-pfc;
+    return '<tr><th scope="row">'+name+'</th><td>'+bar(v,ceiling,v<=Math.max(water,pfc))+'</td><td class="digits">'+v.toFixed(3)+'</td><td class="digits '+(diff<0?'minus':'plus')+'">'+(diff<0?'−':'+')+Math.abs(diff).toFixed(3)+'</td></tr>';
+  }).join('');
+  const below=names.filter(k=>samples[k][key]<=pfc);
+  put('oxygen-note',descriptions[key]+'. '+(below.length?'Below the PFC-free control — '+below.join(', ')+'.':'All ten exceed both controls.')+' Signed differences use the unrounded values.');
+}
+const methods=[['simple','Pooled','Reference'],['spatial','Spatial','Reference'],['reject_common','Common rejection','Claude'],['coherent','Coherence','Claude'],['bands','Bands','Claude'],['recovery','Recovery','Claude']];
+function touch(budget){
+  press('budget-choices',budget);
+  let best=0;
+  for(const [k] of methods) best=Math.max(best,scores[k][budget][0]);
+  put('touch-caption','Training ceiling '+budget+' false alarms per nonslip minute');
+  const s=scores.coherent[budget];
+  put('touch-status',best===0?'No detector caught a start within 100 ms. A low alarm rate can reflect a silent detector.':'Coherence caught '+s[0]+' of 63 starts. It raised '+s[1].toFixed(2)+' false alarms per nonslip minute on the objects and '+s[2].toFixed(2)+' per minute in the static control.');
+  el('touch-rows').innerHTML=methods.map(([k,label,credit])=>{
+    const [hits,rate,still]=scores[k][budget];
+    const cell=(v,limit,count)=>'<td><span class="digits">'+(count?v+' / 63':v.toFixed(2))+'</span>'+bar(v,limit,!count)+'</td>';
+    return '<tr'+(hits&&hits===best?' class="selected"':'')+'><th scope="row">'+label+'<small>'+credit+'</small></th>'+cell(hits,63,true)+cell(rate,30,false)+cell(still,30,false)+'</tr>';
+  }).join('');
+}
+function clocks(key){
+  press('timing-choices',key);
+  const hints={'25':'The transition speeds differ widely.','55':'The two speeds are closer.','70':'The two transitions last equally long but have different shapes.',noise:'Noise increases by a factor of 2.5.',gain:'Each transition has an unknown scale error of up to 2%.',change:'The second transition uses a different conversion, even after its scale is checked.'};
+  put('timing-hint',hints[key]+(isNaN(Number(key))?' The two times are 55 and 70 seconds.':'')+(key==='gain'?'':' Each transition has an independent scale reference.'));
+  const totals=[],miss=[];
+  el('timing-rows').innerHTML=[['rise_rise','Two rises'],['rise_fall','Rise + fall']].map(([id,label])=>{
+    const g=timing[key][id];
+    totals.push(g.reduce((sum,row)=>sum+row[0],0));
+    miss.push(g.reduce((sum,row)=>sum+row[1],0));
+    return '<tr><th scope="row">'+label+'</th>'+g.map(([n])=>'<td><span class="digits">'+n+'/600</span>'+bar(n,600,n<570)+'</td>').join('')+'</tr>';
+  }).join('');
+  put('timing-note','Two rises recovered '+totals[0]+' of 1,800 delays. A rise and a fall recovered '+totals[1]+'. '+(miss[0]+miss[1]?'The two methods returned no estimate in '+miss[0]+' and '+miss[1]+' cases, respectively.':'Both returned estimates in every case.'));
+}
+function coil(a,b){
+  let path='M'+a+' 90';
+  for(let i=1;i<13;i++) path+=' L'+(a+(b-a)*i/13)+' '+(i%2?72:108);
+  return path+' L'+b+' 90';
+}
+function pads(value){
+  const tick=Number(value), x=tick/100;
+  el('position').value=String(tick);press('position-choices',tick);
+  const left=.7*Math.max(1-x,0),right=1.8*(1+x), gap=Math.max(0,x-1);
+  const label=x.toFixed(2)+' mm';
+  put('mm',label);attr('position','aria-valuetext',label);
+  put('left-force',left.toFixed(3)+' N');put('right-force',right.toFixed(3)+' N');
+  const l=244+90*Math.min(1,x), body=244+90*x, r=body+132;
+  attr('body','transform','translate('+body+' 0)');attr('left-spring','width',l-32);
+  attr('right-spring','x',r);attr('right-spring','width',588-r);
+  attr('pad-l','x',l-10);attr('pad-r','x',r);attr('coil-l','d',coil(32,l-10));attr('coil-r','d',coil(r+10,588));
+  // Strictly above 3.24 N. Compare integer slider ticks so exact equality stays closed.
+  const alarm=tick>80, lost=tick>=100;
+  const status=!alarm?'No alarm · contact intact':!lost?'False alarm · contact intact':tick===100?'Alarm · separation boundary':'Alarm · contact lost';
+  attr('verdict','data-state',alarm&&!lost?'error':'normal');put('state',status);
+  put('explain',!alarm?'The right force '+(tick===80?'equals':'is below')+' the 3.240 N gate. The failed left sensor alone would have triggered an alarm.':!lost?'The right force exceeds the gate while the left pad still carries '+left.toFixed(3)+' N. Both pads remain loaded.':tick===100?'Left force has just reached zero. There is no open gap yet.':'The left pad is unloaded. The modeled gap is '+gap.toFixed(2)+' mm.');
+  put('pad-description',label+' displacement. '+status+'. Right load '+right.toFixed(3)+' N.');
+}
+bind('window-choices',oxygen);bind('budget-choices',touch);bind('position-choices',pads);
+bind('timing-choices',clocks);
+el('position').addEventListener('input',e=>pads(e.target.value));
+function margin(){
+  const time=45-Number(el('lag').value);
+  const limit=Math.min(300,Number(el('speed').value)*time)/2;
+  const ok=1000*Number(el('bound').value)<limit;
+  el('margin').dataset.state=ok?'ok':'error';
+  put('margin-title',ok?'The simulated crossing is detectable in time.':'The deadline can be missed.');
+  put('margin-detail',limit>0?'At this speed and delay, the total error must stay below '+(limit/1000).toFixed(5)+' mm for a guaranteed decision.':'The delay can use up the entire window before a sample shows the crossing.');
+}
+for(const id of ['speed','lag','bound'])el(id).addEventListener('change',margin);
+oxygen('peak');clocks('70');touch('10');pads('90');margin();
+</script>
+</body>
+</html>

@@ -1,4 +1,12 @@
-# The Stage — computational research snapshot
+# The Stage · Artificial blood, oxygen sensing and robotic embodiment
+
+**[14 December 2026 research update](updates/2026-12-14/README.md)** · [Interactive field note](https://richard-pemberton-research.darkahn.chatgpt.site/projects/the-stage/field-note/) · [Project overview](https://richard-pemberton-research.darkahn.chatgpt.site/projects/the-stage/) · [Study index in JSON](updates/2026-12-14/research.json) · [All checkpoints](updates/README.md)
+
+In one timing simulation, averaging opposite errors gave 1,796 apparent successes in 1,800 trials. Just 27 rises and four falls passed separately. The new checkpoint includes the [calibration experiments](updates/2026-12-14/timing/README.md), [oxygen carrier measurements in water](updates/2026-12-14/oxygen/README.md), [robotic grip alarms](updates/2026-12-14/touch/README.md), [hydraulic faults](updates/2026-12-14/hydraulic/README.md) and [seawater sensor forecasts](updates/2026-12-14/calibration/README.md).
+
+Use the [reproduction guide](updates/2026-12-14/REPRODUCING.md) and [checksums](updates/2026-12-14/SHA256SUMS) for this checkpoint. The original package manifest covers the founding files outside `updates/` and reflects this updated navigation. The original verifier expects an isolated export of those files with LF line endings. Each dated update documents its own scope.
+
+## Founding snapshot · 15 October 2026
 
 **First milestone: artificial blood.** This release brings together two research branches: human oxygen-carrier models (H) and circulation supporting engineered living tissue (S). The longer-term objective is maintainable living tissue over robotic bodies, or a feasible alternative. These are computational studies, source checks and reanalyses of published data. We have not manufactured artificial blood, demonstrated transfusion efficacy, maintained a living tissue module, or built a physical AI body.
 

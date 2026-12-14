@@ -1,0 +1,75 @@
+{
+  "project": "The Stage",
+  "title": "The Stage | Artificial Blood, Oxygen Sensors and Robotic Touch",
+  "date": "2026-12-14",
+  "canonical": "https://richard-pemberton-research.darkahn.chatgpt.site/projects/the-stage/",
+  "portfolio_owner": "Richard Andrei Pemberton",
+  "milestone": "Artificial blood and oxygen carrier measurement",
+  "goal": "Sensing and circulation for robotic embodiment",
+  "scope": "Computational research, archived measurements and simulations. Human safety, clinical efficacy, tissue viability and real-time robotic control are unverified.",
+  "interactive": "https://richard-pemberton-research.darkahn.chatgpt.site/projects/the-stage/field-note/",
+  "github": "https://github.com/CodaLilitari/the-stage-research/tree/main/updates/2026-12-14",
+  "gitlab": "https://gitlab.com/codalilitari/the-stage-research/-/tree/main/updates/2026-12-14",
+  "reproduction": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/REPRODUCING.md",
+  "attribution": "https://github.com/CodaLilitari/the-stage-research/blob/main/ATTRIBUTION.md",
+  "studies": [
+    {
+      "id": "oxygen",
+      "title": "Oxygen carrier measurements in water",
+      "evidence": "Analysis of published triplicate summaries",
+      "summary": "Ten of ten mean curves peaked above both controls. Seven exceeded both controls on average during minutes five to ten.",
+      "report": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/oxygen/README.md",
+      "replay": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/oxygen/windows.py",
+      "sources": [
+        "https://doi.org/10.1038/s41598-021-84076-1"
+      ],
+      "data": "https://raw.githubusercontent.com/CodaLilitari/the-stage-research/main/updates/2026-12-14/oxygen/windows.csv"
+    },
+    {
+      "id": "timing",
+      "title": "Oxygen sensor calibration and clock delay",
+      "evidence": "Synthetic instrument timing study",
+      "summary": "A paired average passed in 1,796 of 1,800 simulations even though 27 rises and four falls passed separately.",
+      "report": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/timing/README.md",
+      "replay": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/timing/check_timing.py",
+      "sources": [],
+      "data": "https://raw.githubusercontent.com/CodaLilitari/the-stage-research/main/updates/2026-12-14/timing/interior_directions.csv"
+    },
+    {
+      "id": "touch",
+      "title": "Robotic slip detection and pad separation",
+      "evidence": "Archived Reachy 2 recordings and a separate mechanical simulation",
+      "summary": "An exploratory alarm caught nine of 63 starts in 100 milliseconds and sounded 60 times outside marked episodes.",
+      "report": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/touch/README.md",
+      "replay": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/touch/replay.py",
+      "sources": [
+        "https://huggingface.co/datasets/pollen-robotics/anyskin_slip_detection"
+      ]
+    },
+    {
+      "id": "hydraulic",
+      "title": "Hydraulic pump and accumulator fault classification",
+      "evidence": "Archived single-rig evaluation",
+      "summary": "Two systems scored 48 of 48 in panels and 22 or 47 of 48 when shown one matched case at a time.",
+      "report": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/hydraulic/README.md",
+      "replay": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/hydraulic/replay.py",
+      "sources": [
+        "https://doi.org/10.24432/C5CW21"
+      ],
+      "data": "https://raw.githubusercontent.com/CodaLilitari/the-stage-research/main/updates/2026-12-14/hydraulic/outcomes.csv"
+    },
+    {
+      "id": "calibration",
+      "title": "Dissolved oxygen calibration in seawater",
+      "evidence": "Archived sensor and bottle pairs with a separate simulation of drift",
+      "summary": "Station order was tested on archived observations and on the same readings with artificial drift.",
+      "report": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/calibration/README.md",
+      "replay": "https://github.com/CodaLilitari/the-stage-research/blob/main/updates/2026-12-14/calibration/replay.py",
+      "sources": [
+        "https://doi.org/10.6075/J0CCHBHY",
+        "https://doi.org/10.7942/C20T04"
+      ],
+      "data": "https://raw.githubusercontent.com/CodaLilitari/the-stage-research/main/updates/2026-12-14/calibration/comparison.csv"
+    }
+  ]
+}
